@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a9d6b8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Match Scores</title>
+<style>
+:root{--bg:#a9d6b8;--card:#e3f3e8;--ink:#0f2a1a;--mute:#3f6551;--line:#6fae86;--bar:#12301f;--over:#b45309}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.3 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.clock{display:grid;grid-template-columns:64px 1fr 64px;align-items:start;text-align:center;padding:14px 12px 6px}
+#new{height:40px;border-radius:6px;background:var(--bar);color:#f2efe6;font-weight:700;margin-top:6px}
+#new:focus-visible{outline-color:var(--ink)}
+#time{font-size:72px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1}
+#time.over{color:var(--over)}
+#phase{color:var(--mute);margin-top:4px;font-weight:600}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 12px}
+.team{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;text-align:center}
+.team input{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);text-align:center;font:inherit;font-weight:700;padding:2px 0 6px}
+.score{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:6px}
+.tot{color:var(--mute);font-weight:600}
+.stat{color:var(--mute);font-size:14px;margin:0 0 8px;min-height:18px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mini{display:contents}
+.btns button{height:64px;border-radius:6px;font-size:18px;font-weight:700;padding:0 2px}
+.goal{background:#0e7a36;color:#fff}
+.two{background:#f28c1b;color:#2a1500}
+.point{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.wide{background:#d62d2d;color:#fff}
+.btns button:disabled{opacity:.35}
+.log{flex:1;overflow:auto;padding:4px 12px;min-height:80px}
+.log h2{font-size:14px;font-weight:700;color:var(--mute);margin:6px 0}
+.row{display:grid;grid-template-columns:52px 1fr auto;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.row .m{font-weight:700;font-variant-numeric:tabular-nums}
+.row .w{color:var(--mute);font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);padding:10px 0}
+.bar{display:grid;grid-template-columns:auto 1fr auto;gap:8px;padding:10px 12px;border-top:1px solid var(--ink);background:var(--bar);color:#f2efe6}
+.bar button{height:54px;border-radius:6px;padding:0 16px;font-weight:700;background:#2d5740}
+.bar button:disabled{opacity:.4}
+.bar #main{background:#f2efe6;color:var(--bar);font-size:19px}
+.bar button:focus-visible{outline-color:#f2efe6}
+#setup{padding:8px 12px;text-align:center;font-weight:600}
+#setup .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.opt{height:72px;border-radius:6px;background:var(--card);border:2px solid var(--line);font-size:24px;font-weight:700}
+.opt[aria-pressed=true]{border-color:var(--ink);background:#fff}
+.hide{display:none!important}
+.sm{background:none!important;color:var(--mute);height:auto!important;font-weight:400!important;padding:8px!important;text-decoration:underline}
+</style></head><body>
+<div class="clock"><button id="new">New</button><div><div id="time">00:00</div><div id="phase"></div></div></div>
+
+<div id="setup">
+  <div>Minutes per half</div>
+  <div class="opts"><button class="opt" data-len="30">30</button><button class="opt" data-len="35">35</button></div>
+</div>
+
+<div class="teams">
+  <div class="team"><input id="n0" aria-label="Team 1 name" maxlength="16"><div class="score" id="s0"></div><div class="tot" id="t0"></div><div class="stat" id="x0"></div>
+    <div class="btns"><button class="goal" data-t="0" data-k="G">Goal</button><button class="point" data-t="0" data-k="P">Point</button><div class="mini"><button class="two" data-t="0" data-k="T">2-Pointer</button><button class="wide" data-t="0" data-k="W">Wide</button></div></div></div>
+  <div class="team b"><input id="n1" aria-label="Team 2 name" maxlength="16"><div class="score" id="s1"></div><div class="tot" id="t1"></div><div class="stat" id="x1"></div>
+    <div class="btns"><button class="goal" data-t="1" data-k="G">Goal</button><button class="point" data-t="1" data-k="P">Point</button><div class="mini"><button class="two" data-t="1" data-k="T">2-Pointer</button><button class="wide" data-t="1" data-k="W">Wide</button></div></div></div>
+</div>
+
+<div class="log"><h2>Match log</h2><div id="log"></div>
+  <button class="sm" id="copy">Copy log</button></div>
+
+<div class="bar">
+  <button id="undo">Undo</button><button id="main"></button><button id="end">End half</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
+const KEY='gaa-scores-v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{len:30,phase:'setup',half:1,run:false,t0:0,base:0,ev:[],names:['Home','Away']};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const halfMs=()=>S.base+(S.run?Date.now()-S.t0:0);
+const matchMs=()=>(S.half-1)*S.len*60000+halfMs();
+const fmt=ms=>pad(Math.floor(ms/60000))+':'+pad(Math.floor(ms/1000)%60);
+const live=()=>S.phase==='h1'||S.phase==='h2';
+let lock;
+async function wake(){try{if(S.run&&'wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null}else if(!S.run&&lock){lock.release();lock=null}}catch(e){}}
+
+const LBL={G:'goal',P:'point',T:'2-pointer',W:'wide'};
+function totals(i){const c={G:0,P:0,T:0,W:0};S.ev.forEach(e=>{if(e.team===i)c[e.k]++});return{g:c.G,p:c.P+2*c.T,t:c.T,w:c.W}}
+function render(){
+  const ms=matchMs(), limit=S.half*S.len*60000, over=live()&&ms>limit;
+  const T=$('#time');
+  T.textContent=S.phase==='setup'?'00:00':S.phase==='ht'?fmt(S.len*60000):S.phase==='ft'?fmt(Math.max(ms,2*S.len*60000)):fmt(ms);
+  T.classList.toggle('over',over);
+  $('#phase').textContent={setup:'Ready',ht:'Half time',ft:'Full time',h1:S.run?'First half':'First half, paused',h2:S.run?'Second half':'Second half, paused'}[S.phase]+(over?' – added time':'');
+  $('#setup').classList.toggle('hide',S.phase!=='setup');
+  document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.len===S.len));
+  [0,1].forEach(i=>{const t=totals(i);$('#s'+i).textContent=t.g+'-'+pad(t.p);$('#t'+i).textContent=(t.g*3+t.p)+' pts';$('#x'+i).textContent=(t.t?t.t+' x 2-pointer, ':'')+t.w+(t.w===1?' wide':' wides')});
+  document.querySelectorAll('.btns button').forEach(b=>b.disabled=!live());
+  if(!$('#main').dataset.arm)$('#main').textContent={setup:'Start first half',ht:'Start second half',ft:'New match'}[S.phase]||(S.run?'Pause':'Resume');
+  $('#end').classList.toggle('hide',!live());
+  $('#undo').disabled=!S.ev.length;
+}
+function renderLog(){
+  const L=$('#log');
+  if(!S.ev.length){L.innerHTML='<div class="empty">Nothing yet. Tap a button during play.</div>';return}
+  L.innerHTML=[...S.ev].reverse().map(e=>{
+    const w=new Date(e.wall).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    return `<div class="row"><span class="m">${Math.floor(e.t/60000)+1}'</span><span>${esc(S.names[e.team])} ${LBL[e.k]}</span><span class="w">${w}</span></div>`}).join('');
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function sure(b,msg){
+  if(b.dataset.arm){clearTimeout(b._t);delete b.dataset.arm;b.textContent=b.dataset.orig;return true}
+  b.dataset.orig=b.textContent;b.dataset.arm=1;b.textContent=msg;
+  b._t=setTimeout(()=>{delete b.dataset.arm;b.textContent=b.dataset.orig},3500);return false}
+const all=()=>{save();render();renderLog();wake()};
+
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.len=+b.dataset.len;all()});
+document.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>{
+  if(!live())return;
+  S.ev.push({team:+b.dataset.t,k:b.dataset.k,t:matchMs(),wall:Date.now()});
+  navigator.vibrate&&navigator.vibrate(30);all()});
+$('#undo').onclick=()=>{S.ev.pop();all()};
+[0,1].forEach(i=>{const n=$('#n'+i);n.value=S.names[i];n.oninput=()=>{S.names[i]=n.value||'Team '+(i+1);save();renderLog()}});
+function startHalf(h){S.phase='h'+h;S.half=h;S.base=0;S.t0=Date.now();S.run=true}
+$('#main').onclick=()=>{
+  if(S.phase==='setup')startHalf(1);
+  else if(S.phase==='ht')startHalf(2);
+  else if(S.phase==='ft'){if(!sure($('#main'),'Tap again'))return;S={...S,phase:'setup',half:1,run:false,base:0,ev:[]}}
+  else if(S.run){S.base=halfMs();S.run=false}
+  else{S.t0=Date.now();S.run=true}
+  all()};
+$('#new').onclick=()=>{
+  if((S.ev.length||S.phase!=='setup')&&!sure($('#new'),'Sure?'))return;
+  S={len:30,phase:'setup',half:1,run:false,t0:0,base:0,ev:[],names:['Home','Away']};
+  [0,1].forEach(i=>$('#n'+i).value=S.names[i]);all()};
+$('#end').onclick=()=>{
+  if(!sure($('#end'),'Tap again'))return;
+  S.base=halfMs();S.run=false;S.phase=S.phase==='h1'?'ht':'ft';all()};
+$('#copy').onclick=async()=>{
+  const a=totals(0),b=totals(1);
+  const lines=[`${S.names[0]} ${a.g}-${pad(a.p)}  v  ${S.names[1]} ${b.g}-${pad(b.p)}`,...S.ev.map(e=>`${Math.floor(e.t/60000)+1}' ${S.names[e.team]} ${LBL[e.k]} (${new Date(e.wall).toLocaleTimeString()})`)];
+  try{await navigator.clipboard.writeText(lines.join('\n'));$('#copy').textContent='Copied'}catch(e){$('#copy').textContent='Copy failed'}
+  setTimeout(()=>$('#copy').textContent='Copy log',1500)};
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+setInterval(render,250);all();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
