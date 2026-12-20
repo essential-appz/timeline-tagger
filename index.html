@@ -269,6 +269,7 @@ function showStats(){
   const eff=(n,d)=>d?(n/d*10).toFixed(2):'—';
   const fmt=(v,p)=>`${v} <span style="font-size:12px;color:var(--mute);font-weight:400">(${p})</span>`;
   const prodRows=[
+    ['Productivity', fmt(eff(pts[0],poss[0]),pts[0]+'/'+poss[0]), fmt(eff(pts[1],poss[1]),pts[1]+'/'+poss[1])],
     ['Possessions', poss[0], poss[1]],
     ['Attacks', atks[0], atks[1]],
     ['Shots', shots[0], shots[1]],
