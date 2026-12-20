@@ -139,7 +139,6 @@ function render(){
   document.querySelectorAll('.btns button').forEach(b=>b.disabled=!live());
   if(!$('#main').dataset.arm)$('#main').textContent={setup:'Start first half',ht:'Start second half',ft:'New match'}[S.phase]||(S.run?'Pause':'Resume');
   $('#end').classList.toggle('hide',!live());
-  $('#undo').disabled=!S.ev.length;
 }
 function renderLog(){
   const L=$('#log');
