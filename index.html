@@ -74,7 +74,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .throw-card h3{font-size:17px;font-weight:700;margin-bottom:18px;color:var(--ink)}
 .throw-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .throw-btns button{height:58px;border-radius:6px;background:var(--bar);color:#f2efe6;font-weight:700;font-size:15px}
+.install-banner{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bar);color:#f2efe6;font-size:13px;flex-shrink:0}
+.install-banner span{flex:1}
+.install-banner .ib-btn{background:#2d5740;color:#f2efe6;border-radius:4px;padding:4px 10px;font-size:13px;font-weight:700;flex-shrink:0}
+.install-banner .ib-x{background:none;color:#f2efe6;opacity:.6;font-size:17px;padding:0 4px;flex-shrink:0}
 </style></head><body>
+<div id="iosBanner" class="install-banner hide">
+  <span>Tap <strong>Share ⎙</strong> then <strong>Add to Home Screen</strong> to install this app</span>
+  <button class="ib-x" onclick="dismissBanner('ios')" aria-label="Dismiss">✕</button>
+</div>
+<div id="chromeBanner" class="install-banner hide">
+  <span>Install this app on your device</span>
+  <button class="ib-btn" onclick="triggerInstall()">Install</button>
+  <button class="ib-x" onclick="dismissBanner('chrome')" aria-label="Dismiss">✕</button>
+</div>
 <div class="clock"><button id="new">New</button><div><div id="time">00:00</div><div id="phase"></div></div><div id="poss" style="font-size:14px;font-weight:700;text-align:center;line-height:1.4;color:var(--ink)"></div></div>
 
 <div id="setup">
@@ -260,4 +273,27 @@ $('#vstats').onclick=showStats;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 setInterval(render,250);all();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+
+// iOS install banner
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+if(isIOS&&!isStandalone&&!localStorage.getItem('dismiss-ios-banner'))
+  $('#iosBanner').classList.remove('hide');
+
+// Chrome/Android install banner
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  if(!localStorage.getItem('dismiss-chrome-banner'))
+    $('#chromeBanner').classList.remove('hide');
+});
+window.addEventListener('appinstalled',()=>$('#chromeBanner').classList.add('hide'));
+
+function dismissBanner(type){
+  localStorage.setItem('dismiss-'+type+'-banner','1');
+  $('#'+type+'Banner').classList.add('hide');}
+function triggerInstall(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{deferredPrompt=null;$('#chromeBanner').classList.add('hide')});}
 </script></body></html>
