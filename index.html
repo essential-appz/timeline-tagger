@@ -203,11 +203,11 @@ function showStats(){
   const sv=$('#statsView');
   const [a,b]=[allCounts(),allCounts()]; // reuse full counts
   const c=allCounts();
-  const pts=i=>c[i].G*3+c[i].P+c[i].T*2;
+  const ptsFor=i=>c[i].G*3+c[i].P+c[i].T*2;
   $('#svScore').innerHTML=
-    `<div><div class="sc">${c[0].G}-${pad(c[0].P+c[0].T*2)}</div><div class="nm">${esc(S.names[0])}</div><div style="font-size:13px;color:var(--mute)">${pts(0)} pts</div></div>`+
+    `<div><div class="sc">${c[0].G}-${pad(c[0].P+c[0].T*2)}</div><div class="nm">${esc(S.names[0])}</div><div style="font-size:13px;color:var(--mute)">${ptsFor(0)} pts</div></div>`+
     `<div class="vs">v</div>`+
-    `<div><div class="sc">${c[1].G}-${pad(c[1].P+c[1].T*2)}</div><div class="nm">${esc(S.names[1])}</div><div style="font-size:13px;color:var(--mute)">${pts(1)} pts</div></div>`;
+    `<div><div class="sc">${c[1].G}-${pad(c[1].P+c[1].T*2)}</div><div class="nm">${esc(S.names[1])}</div><div style="font-size:13px;color:var(--mute)">${ptsFor(1)} pts</div></div>`;
   const rows=[
     ['Goal',          c[0].G, c[1].G, '#0e7a36','#fff'],
     ['Point',         c[0].P, c[1].P, '#fff','var(--ink)'],
