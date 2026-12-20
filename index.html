@@ -272,7 +272,7 @@ function showStats(){
     ['Possessions', poss[0], poss[1]],
     ['Attacks', atks[0], atks[1]],
     ['Shots', shots[0], shots[1]],
-    ['Attack Efficiency', fmt(pct(scores[0],atks[0]),scores[0]+'/'+atks[0]), fmt(pct(scores[1],atks[1]),scores[1]+'/'+atks[1])],
+    ['Attack Efficiency', fmt(pct(shots[0],atks[0]),shots[0]+'/'+atks[0]), fmt(pct(shots[1],atks[1]),shots[1]+'/'+atks[1])],
     ['Shot Efficiency', fmt(pct(scores[0],shots[0]),scores[0]+'/'+shots[0]), fmt(pct(scores[1],shots[1]),scores[1]+'/'+shots[1])],
     ['Possession Efficiency', eff(pts[0],poss[0]), eff(pts[1],poss[1])]];
   $('#svProd').innerHTML=
