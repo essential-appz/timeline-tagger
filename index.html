@@ -64,9 +64,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .sv-card{margin:0 12px 10px;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .sv-card table{width:100%;border-collapse:collapse}
 .sv-card th{background:var(--bar);color:#f2efe6;padding:8px 10px;font-size:13px;font-weight:700;text-align:center}
-.sv-card th:first-child{text-align:left}
 .sv-card td{padding:8px 10px;border-top:1px solid var(--line);text-align:center;font-weight:700;font-size:16px}
-.sv-card td:first-child{text-align:left;font-size:13px;font-weight:400;color:var(--mute)}
+.sv-card td.ev-cell{font-size:13px;font-weight:400;color:var(--mute)}
 </style></head><body>
 <div class="clock"><button id="new">New</button><div><div id="time">00:00</div><div id="phase"></div></div></div>
 
@@ -186,9 +185,9 @@ function showStats(){
     ['2-Pointer','T','#f28c1b','#2a1500'],['Wide','W','#d62d2d','#fff'],
     ['Attack','A','#1565c0','#fff'],['T/O Lost','O','#f9c107','#1a1000']];
   $('#svTable').innerHTML=
-    `<tr><th>Event</th><th>${esc(S.names[0])}</th><th>${esc(S.names[1])}</th></tr>`+
+    `<tr><th>${esc(S.names[0])}</th><th>Event</th><th>${esc(S.names[1])}</th></tr>`+
     rows.map(([lbl,k,bg,fg])=>
-      `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg};border:1px solid rgba(0,0,0,.15);margin-right:6px;vertical-align:middle"></span>${lbl}</td><td>${c[0][k]}</td><td>${c[1][k]}</td></tr>`
+      `<tr><td>${c[0][k]}</td><td class="ev-cell"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg};border:1px solid rgba(0,0,0,.15);margin-right:6px;vertical-align:middle"></span>${lbl}</td><td>${c[1][k]}</td></tr>`
     ).join('');
   sv.classList.remove('hide');
   sv.scrollTop=0;}
