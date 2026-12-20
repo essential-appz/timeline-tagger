@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .row .m{font-weight:700;font-variant-numeric:tabular-nums}
 .row .w{color:var(--mute);font-variant-numeric:tabular-nums}
 .empty{color:var(--mute);padding:10px 0}
-.bar{display:grid;grid-template-columns:auto 1fr auto;gap:8px;padding:10px 12px;border-top:1px solid var(--ink);background:var(--bar);color:#f2efe6}
+.bar{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 12px;border-top:1px solid var(--ink);background:var(--bar);color:#f2efe6}
 .bar button{height:54px;border-radius:6px;padding:0 16px;font-weight:700;background:#2d5740}
 .bar button:disabled{opacity:.4}
 .bar #main{background:#f2efe6;color:var(--bar);font-size:19px}
@@ -66,6 +66,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .sv-card th{background:var(--bar);color:#f2efe6;padding:8px 10px;font-size:13px;font-weight:700;text-align:center}
 .sv-card td{padding:8px 10px;border-top:1px solid var(--line);text-align:center;font-weight:700;font-size:16px}
 .sv-card td.ev-cell{font-size:13px;font-weight:400;color:var(--mute)}
+#throwModal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20}
+.throw-card{background:var(--card);border-radius:10px;padding:24px 20px;width:280px;text-align:center}
+.throw-card h3{font-size:17px;font-weight:700;margin-bottom:18px;color:var(--ink)}
+.throw-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.throw-btns button{height:58px;border-radius:6px;background:var(--bar);color:#f2efe6;font-weight:700;font-size:15px}
 </style></head><body>
 <div class="clock"><button id="new">New</button><div><div id="time">00:00</div><div id="phase"></div></div></div>
 
@@ -94,7 +99,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 </div>
 
 <div class="bar">
-  <button id="undo">Undo</button><button id="main"></button><button id="end">End half</button>
+  <button id="main"></button><button id="end">End half</button>
+</div>
+
+<div id="throwModal" class="hide">
+  <div class="throw-card">
+    <h3>Who won the throw-in?</h3>
+    <div class="throw-btns">
+      <button id="ti0"></button><button id="ti1"></button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -146,12 +160,19 @@ document.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>{
   if(!live())return;
   S.ev.push({team:+b.dataset.t,k:b.dataset.k,t:matchMs(),wall:Date.now()});
   navigator.vibrate&&navigator.vibrate(30);all()});
-$('#undo').onclick=()=>{S.ev.pop();all()};
 [0,1].forEach(i=>{const n=$('#n'+i);n.value=S.names[i];n.oninput=()=>{S.names[i]=n.value||'Team '+(i+1);save();renderLog()}});
 function startHalf(h){S.phase='h'+h;S.half=h;S.base=0;S.t0=Date.now();S.run=true}
+function showThrowIn(){
+  $('#ti0').textContent=S.names[0];$('#ti1').textContent=S.names[1];
+  $('#throwModal').classList.remove('hide');
+  [0,1].forEach(i=>$('#ti'+i).onclick=()=>{
+    const loser=1-i;
+    S.ev.push({team:loser,k:'O',t:matchMs(),wall:Date.now()});
+    $('#throwModal').classList.add('hide');
+    all();});}
 $('#main').onclick=()=>{
-  if(S.phase==='setup')startHalf(1);
-  else if(S.phase==='ht')startHalf(2);
+  if(S.phase==='setup'){startHalf(1);all();showThrowIn();return}
+  else if(S.phase==='ht'){startHalf(2);all();showThrowIn();return}
   else if(S.phase==='ft'){if(!sure($('#main'),'Tap again'))return;S={...S,phase:'setup',half:1,run:false,base:0,ev:[]}}
   else if(S.run){S.base=halfMs();S.run=false}
   else{S.t0=Date.now();S.run=true}
