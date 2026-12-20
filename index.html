@@ -89,6 +89,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
   <div id="svScore" class="sv-score"></div>
   <div class="sv-sec">Events</div>
   <div class="sv-card"><table id="svTable"></table></div>
+  <div class="sv-sec">Productivity</div>
+  <div class="sv-card"><table id="svProd"></table></div>
 </div>
 
 <div class="bar">
@@ -188,6 +190,19 @@ function showStats(){
     `<tr><th>${esc(S.names[0])}</th><th>Event</th><th>${esc(S.names[1])}</th></tr>`+
     rows.map(([lbl,k,bg,fg])=>
       `<tr><td>${c[0][k]}</td><td class="ev-cell"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg};border:1px solid rgba(0,0,0,.15);margin-right:6px;vertical-align:middle"></span>${lbl}</td><td>${c[1][k]}</td></tr>`
+    ).join('');
+  const attacks=[c[0].A,c[1].A];
+  const scores=[c[0].G+c[0].P+c[0].T, c[1].G+c[1].P+c[1].T];
+  const prodRows=[
+    ['Possessions','—','—'],
+    ['Attacks', attacks[0], attacks[1]],
+    ['Shots','—','—'],
+    ['Scores', scores[0], scores[1]],
+    ['Efficiency','—','—']];
+  $('#svProd').innerHTML=
+    `<tr><th>${esc(S.names[0])}</th><th>Metric</th><th>${esc(S.names[1])}</th></tr>`+
+    prodRows.map(([lbl,v0,v1])=>
+      `<tr><td>${v0}</td><td class="ev-cell">${lbl}</td><td>${v1}</td></tr>`
     ).join('');
   sv.classList.remove('hide');
   sv.scrollTop=0;}
