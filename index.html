@@ -36,7 +36,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .tover{background:#f9c107;color:#1a1000}
 .saveshort{background:#6366f1;color:#fff}
 .foul{background:#b45309;color:#fff}
-.kolost{background:#0e7490;color:#fff}
+.kowon{background:#0d9488;color:#fff}
+.kolost{background:#0f5460;color:#fff}
 .btns button:disabled{opacity:.35}
 .log{flex:1;overflow:auto;padding:4px 12px;min-height:80px}
 .log h2{font-size:14px;font-weight:700;color:var(--mute);margin:6px 0}
@@ -44,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .row .m{font-weight:700;font-variant-numeric:tabular-nums}
 .row .w{color:var(--mute);font-variant-numeric:tabular-nums}
 .empty{color:var(--mute);padding:10px 0}
-.bar{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 12px;border-top:1px solid var(--ink);background:var(--bar);color:#f2efe6}
+.bar{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:10px 12px;border-top:1px solid var(--ink);background:var(--bar);color:#f2efe6}
 .bar button{height:54px;border-radius:6px;padding:0 16px;font-weight:700;background:#2d5740}
 .bar button:disabled{opacity:.4}
 .bar #main{background:#f2efe6;color:var(--bar);font-size:19px}
@@ -97,9 +98,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 
 <div class="teams">
   <div class="team"><input id="n0" aria-label="Team 1 name" maxlength="16"><div class="score" id="s0"></div><div class="tot" id="t0"></div><div class="stat" id="x0"></div>
-    <div class="btns"><button class="attack" data-t="0" data-k="A" style="grid-column:1/-1">Attack</button><button class="goal" data-t="0" data-k="G">Goal</button><button class="point" data-t="0" data-k="P">Point</button><div class="mini"><button class="two" data-t="0" data-k="T">2-Pointer</button><button class="wide" data-t="0" data-k="W">Wide</button></div><div class="mini"><button class="saveshort" data-t="0" data-k="S">Save/Short</button><button class="foul" data-t="0" data-k="F">Foul</button></div><div class="mini"><button class="tover" data-t="0" data-k="O">T/O Lost</button><button class="kolost" data-t="0" data-k="K">K/O Lost</button></div></div></div>
+    <div class="btns"><button class="attack" data-t="0" data-k="A" style="grid-column:1/-1">Attack</button><button class="goal" data-t="0" data-k="G">Goal</button><button class="point" data-t="0" data-k="P">Point</button><div class="mini"><button class="two" data-t="0" data-k="T">2-Pointer</button><button class="wide" data-t="0" data-k="W">Wide</button></div><div class="mini"><button class="saveshort" data-t="0" data-k="S">Save/Short</button><button class="foul" data-t="0" data-k="F">Foul</button></div><div class="mini"><button class="kowon" data-t="0" data-k="K">Own K/O Won</button><button class="kolost" data-t="0" data-k="J">Own K/O Lost</button></div><button class="tover" data-t="0" data-k="O" style="grid-column:1/-1">T/O Lost</button></div></div>
   <div class="team b"><input id="n1" aria-label="Team 2 name" maxlength="16"><div class="score" id="s1"></div><div class="tot" id="t1"></div><div class="stat" id="x1"></div>
-    <div class="btns"><button class="attack" data-t="1" data-k="A" style="grid-column:1/-1">Attack</button><button class="goal" data-t="1" data-k="G">Goal</button><button class="point" data-t="1" data-k="P">Point</button><div class="mini"><button class="two" data-t="1" data-k="T">2-Pointer</button><button class="wide" data-t="1" data-k="W">Wide</button></div><div class="mini"><button class="saveshort" data-t="1" data-k="S">Save/Short</button><button class="foul" data-t="1" data-k="F">Foul</button></div><div class="mini"><button class="tover" data-t="1" data-k="O">T/O Lost</button><button class="kolost" data-t="1" data-k="K">K/O Lost</button></div></div></div>
+    <div class="btns"><button class="attack" data-t="1" data-k="A" style="grid-column:1/-1">Attack</button><button class="goal" data-t="1" data-k="G">Goal</button><button class="point" data-t="1" data-k="P">Point</button><div class="mini"><button class="two" data-t="1" data-k="T">2-Pointer</button><button class="wide" data-t="1" data-k="W">Wide</button></div><div class="mini"><button class="saveshort" data-t="1" data-k="S">Save/Short</button><button class="foul" data-t="1" data-k="F">Foul</button></div><div class="mini"><button class="kowon" data-t="1" data-k="K">Own K/O Won</button><button class="kolost" data-t="1" data-k="J">Own K/O Lost</button></div><button class="tover" data-t="1" data-k="O" style="grid-column:1/-1">T/O Lost</button></div></div>
 </div>
 
 <div class="log"><h2>Match log</h2><div id="log"></div>
@@ -115,7 +116,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 </div>
 
 <div class="bar">
-  <button id="main"></button><button id="end">End half</button>
+  <button id="main"></button><button id="undo">Undo</button><button id="end">End half</button>
 </div>
 
 <div id="throwModal" class="hide">
@@ -141,8 +142,8 @@ const live=()=>S.phase==='h1'||S.phase==='h2';
 let lock;
 async function wake(){try{if(S.run&&'wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null}else if(!S.run&&lock){lock.release();lock=null}}catch(e){}}
 
-const LBL={G:'goal',P:'point',T:'2-pointer',W:'wide',S:'save/short',A:'attack',O:'t/o lost',F:'foul',K:'k/o lost',L:'poss lost'};
-const POSS_LOST_TRIGGERS=new Set(['G','P','T','W','S','O','F','K']);
+const LBL={G:'goal',P:'point',T:'2-pointer',W:'wide',S:'save/short',A:'attack',O:'t/o lost',F:'foul',K:'own k/o won',J:'own k/o lost',L:'poss lost'};
+const POSS_LOST_TRIGGERS=new Set(['G','P','T','W','S','O','F','J']);
 function totals(i){const c={G:0,P:0,T:0,W:0};S.ev.forEach(e=>{if(e.team===i)c[e.k]++});return{g:c.G,p:c.P+2*c.T,t:c.T,w:c.W}}
 function render(){
   const ms=matchMs(), limit=S.half*S.len*60000, over=live()&&ms>limit;
@@ -179,9 +180,19 @@ document.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>{
   if(!live())return;
   const team=+b.dataset.t,k=b.dataset.k,t=matchMs(),wall=Date.now();
   S.ev.push({team,k,t,wall});
-  if(POSS_LOST_TRIGGERS.has(k))S.ev.push({team,k:'L',t,wall});
+  if(k==='K')S.ev.push({team:1-team,k:'L',t,wall});
+  else if(POSS_LOST_TRIGGERS.has(k))S.ev.push({team,k:'L',t,wall});
   navigator.vibrate&&navigator.vibrate(30);all()});
 [0,1].forEach(i=>{const n=$('#n'+i);n.value=S.names[i];n.oninput=()=>{S.names[i]=n.value||'Team '+(i+1);save();renderLog()}});
+function undo(){
+  if(!S.ev.length)return;
+  const last=S.ev.pop();
+  if(last.k==='L'&&S.ev.length){
+    const prev=S.ev[S.ev.length-1];
+    if(prev.wall===last.wall)S.ev.pop();
+  }
+  all();}
+$('#undo').onclick=()=>undo();
 function switchPoss(){
   if(!live())return;
   const lastL=[...S.ev].reverse().find(e=>e.k==='L');
@@ -220,7 +231,7 @@ $('#copy').onclick=async()=>{
   setTimeout(()=>$('#copy').textContent='Copy log',1500)};
 
 function allCounts(filterFn){
-  const c=[{G:0,P:0,T:0,W:0,S:0,A:0,O:0,F:0,K:0,L:0},{G:0,P:0,T:0,W:0,S:0,A:0,O:0,F:0,K:0,L:0}];
+  const c=[{G:0,P:0,T:0,W:0,S:0,A:0,O:0,F:0,K:0,J:0,L:0},{G:0,P:0,T:0,W:0,S:0,A:0,O:0,F:0,K:0,J:0,L:0}];
   S.ev.filter(filterFn||Boolean).forEach(e=>{if(c[e.team][e.k]!==undefined)c[e.team][e.k]++});
   return c;}
 function showStats(){
@@ -241,7 +252,8 @@ function showStats(){
     ['Save/Short',    c[0].S, c[1].S, '#6366f1','#fff'],
     ['Fouls Conceded',c[0].F, c[1].F, '#b45309','#fff'],
     ['T/O Lost',      c[0].O, c[1].O, '#f9c107','#1a1000'],
-    ['KO Won',        c[1].K, c[0].K, '#0e7490','#fff']];
+    ['Own K/O Won',   c[0].K, c[1].K, '#0d9488','#fff'],
+    ['Own K/O Lost',  c[0].J, c[1].J, '#0f5460','#fff']];
   $('#svTable').innerHTML=
     `<tr><th>${esc(S.names[0])}</th><th>Event</th><th>${esc(S.names[1])}</th></tr>`+
     rows.map(([lbl,v0,v1,bg,fg])=>
