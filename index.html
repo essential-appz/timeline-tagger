@@ -222,7 +222,7 @@ function showStats(){
   const prodRows=[
     ['Possessions', c[1].L, c[0].L],
     ['Attacks', attacks[0], attacks[1]],
-    ['Shots','—','—'],
+    ['Shots', c[0].G+c[0].P+c[0].T+c[0].W+c[0].S, c[1].G+c[1].P+c[1].T+c[1].W+c[1].S],
     ['Scores', scores[0], scores[1]],
     ['Efficiency','—','—']];
   $('#svProd').innerHTML=
