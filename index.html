@@ -233,7 +233,6 @@ function showStats(){
   const fmt=(v,p)=>`${v} <span style="font-size:12px;color:var(--mute);font-weight:400">(${p})</span>`;
   const prodRows=[
     ['Possessions', poss[0], poss[1]],
-    ['Shots',   fmt(shots[0],pct(shots[0],atks[0])), fmt(shots[1],pct(shots[1],atks[1]))],
     ['Shot Efficiency', fmt(scores[0],pct(scores[0],shots[0])), fmt(scores[1],pct(scores[1],shots[1]))],
     ['Possession Efficiency', eff(pts[0],poss[0]), eff(pts[1],poss[1])]];
   $('#svProd').innerHTML=
