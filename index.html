@@ -127,7 +127,8 @@ const live=()=>S.phase==='h1'||S.phase==='h2';
 let lock;
 async function wake(){try{if(S.run&&'wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null}else if(!S.run&&lock){lock.release();lock=null}}catch(e){}}
 
-const LBL={G:'goal',P:'point',T:'2-pointer',W:'wide',S:'save/short',A:'attack',O:'t/o lost',F:'foul'};
+const LBL={G:'goal',P:'point',T:'2-pointer',W:'wide',S:'save/short',A:'attack',O:'t/o lost',F:'foul',L:'poss lost'};
+const POSS_LOST_TRIGGERS=new Set(['W','S','O','F']);
 function totals(i){const c={G:0,P:0,T:0,W:0};S.ev.forEach(e=>{if(e.team===i)c[e.k]++});return{g:c.G,p:c.P+2*c.T,t:c.T,w:c.W}}
 function render(){
   const ms=matchMs(), limit=S.half*S.len*60000, over=live()&&ms>limit;
@@ -145,7 +146,7 @@ function render(){
 function renderLog(){
   const L=$('#log');
   if(!S.ev.length){L.innerHTML='<div class="empty">Nothing yet. Tap a button during play.</div>';return}
-  L.innerHTML=[...S.ev].reverse().slice(0,3).map(e=>{
+  L.innerHTML=S.ev.filter(e=>e.k!=='L').slice(-3).reverse().map(e=>{
     const w=new Date(e.wall).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
     return `<div class="row"><span class="m">${Math.floor(e.t/60000)+1}'</span><span>${esc(S.names[e.team])} ${LBL[e.k]}</span><span class="w">${w}</span></div>`}).join('');
 }
@@ -159,7 +160,9 @@ const all=()=>{save();render();renderLog();wake()};
 document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.len=+b.dataset.len;all()});
 document.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>{
   if(!live())return;
-  S.ev.push({team:+b.dataset.t,k:b.dataset.k,t:matchMs(),wall:Date.now()});
+  const team=+b.dataset.t,k=b.dataset.k,t=matchMs(),wall=Date.now();
+  S.ev.push({team,k,t,wall});
+  if(POSS_LOST_TRIGGERS.has(k))S.ev.push({team,k:'L',t,wall});
   navigator.vibrate&&navigator.vibrate(30);all()});
 [0,1].forEach(i=>{const n=$('#n'+i);n.value=S.names[i];n.oninput=()=>{S.names[i]=n.value||'Team '+(i+1);save();renderLog()}});
 function startHalf(h){S.phase='h'+h;S.half=h;S.base=0;S.t0=Date.now();S.run=true}
@@ -187,12 +190,12 @@ $('#end').onclick=()=>{
   S.base=halfMs();S.run=false;S.phase=S.phase==='h1'?'ht':'ft';all()};
 $('#copy').onclick=async()=>{
   const a=totals(0),b=totals(1);
-  const lines=[`${S.names[0]} ${a.g}-${pad(a.p)}  v  ${S.names[1]} ${b.g}-${pad(b.p)}`,...S.ev.map(e=>`${Math.floor(e.t/60000)+1}' ${S.names[e.team]} ${LBL[e.k]} (${new Date(e.wall).toLocaleTimeString()})`)];
+  const lines=[`${S.names[0]} ${a.g}-${pad(a.p)}  v  ${S.names[1]} ${b.g}-${pad(b.p)}`,...S.ev.filter(e=>e.k!=='L').map(e=>`${Math.floor(e.t/60000)+1}' ${S.names[e.team]} ${LBL[e.k]} (${new Date(e.wall).toLocaleTimeString()})`)];
   try{await navigator.clipboard.writeText(lines.join('\n'));$('#copy').textContent='Copied'}catch(e){$('#copy').textContent='Copy failed'}
   setTimeout(()=>$('#copy').textContent='Copy log',1500)};
 
 function allCounts(filterFn){
-  const c=[{G:0,P:0,T:0,W:0,S:0,A:0,O:0,F:0},{G:0,P:0,T:0,W:0,S:0,A:0,O:0,F:0}];
+  const c=[{G:0,P:0,T:0,W:0,S:0,A:0,O:0,F:0,L:0},{G:0,P:0,T:0,W:0,S:0,A:0,O:0,F:0,L:0}];
   S.ev.filter(filterFn||Boolean).forEach(e=>{if(c[e.team][e.k]!==undefined)c[e.team][e.k]++});
   return c;}
 function showStats(){
@@ -217,7 +220,7 @@ function showStats(){
   const attacks=[c[0].A,c[1].A];
   const scores=[c[0].G+c[0].P+c[0].T, c[1].G+c[1].P+c[1].T];
   const prodRows=[
-    ['Possessions','—','—'],
+    ['Possessions', c[0].L, c[1].L],
     ['Attacks', attacks[0], attacks[1]],
     ['Shots','—','—'],
     ['Scores', scores[0], scores[1]],
