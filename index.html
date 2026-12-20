@@ -235,7 +235,7 @@ function showStats(){
     ['Possessions', poss[0], poss[1]],
     ['Attacks', fmt(atks[0],pct(atks[0],poss[0])), fmt(atks[1],pct(atks[1],poss[1]))],
     ['Shots',   fmt(shots[0],pct(shots[0],atks[0])), fmt(shots[1],pct(shots[1],atks[1]))],
-    ['Scores',  fmt(scores[0],pct(scores[0],shots[0])), fmt(scores[1],pct(scores[1],shots[1]))],
+    ['Shot Efficiency', fmt(scores[0],pct(scores[0],shots[0])), fmt(scores[1],pct(scores[1],shots[1]))],
     ['Possession Efficiency', eff(pts[0],poss[0]), eff(pts[1],poss[1])]];
   $('#svProd').innerHTML=
     `<tr><th>${esc(S.names[0])}</th><th>Metric</th><th>${esc(S.names[1])}</th></tr>`+
