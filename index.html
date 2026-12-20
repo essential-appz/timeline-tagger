@@ -75,7 +75,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .throw-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .throw-btns button{height:58px;border-radius:6px;background:var(--bar);color:#f2efe6;font-weight:700;font-size:15px}
 </style></head><body>
-<div class="clock"><button id="new">New</button><div><div id="time">00:00</div><div id="phase"></div></div><div id="poss" style="font-size:11px;font-weight:700;text-align:center;line-height:1.4;background:var(--bar);color:#f2efe6;border-radius:6px;padding:4px 2px;align-self:center"></div></div>
+<div class="clock"><button id="new">New</button><div><div id="time">00:00</div><div id="phase"></div></div><div id="poss" style="font-size:11px;font-weight:700;text-align:center;line-height:1.4;color:var(--ink)"></div></div>
 
 <div id="setup">
   <div>Minutes per half</div>
@@ -145,7 +145,7 @@ function render(){
   $('#end').classList.toggle('hide',!live());
   const lastL=[...S.ev].reverse().find(e=>e.k==='L');
   const possEl=$('#poss');
-  if(live()&&lastL!==undefined){possEl.innerHTML='POSS<br>'+esc(S.names[1-lastL.team])}else{possEl.textContent=''}
+  if(live()&&lastL!==undefined){possEl.innerHTML=`<span style="color:var(--mute);font-weight:400">poss</span><br>${esc(S.names[1-lastL.team])}<br><button onclick="switchPoss()" style="background:none;font-size:16px;padding:0;line-height:1;margin-top:2px">⇄</button>`}else{possEl.textContent=''}
 }
 function renderLog(){
   const L=$('#log');
@@ -169,6 +169,14 @@ document.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>{
   if(POSS_LOST_TRIGGERS.has(k))S.ev.push({team,k:'L',t,wall});
   navigator.vibrate&&navigator.vibrate(30);all()});
 [0,1].forEach(i=>{const n=$('#n'+i);n.value=S.names[i];n.oninput=()=>{S.names[i]=n.value||'Team '+(i+1);save();renderLog()}});
+function switchPoss(){
+  if(!live())return;
+  const lastL=[...S.ev].reverse().find(e=>e.k==='L');
+  if(lastL===undefined)return;
+  const currentPoss=1-lastL.team;
+  const t=matchMs(),wall=Date.now();
+  S.ev.push({team:currentPoss,k:'L',t,wall});
+  all();}
 function startHalf(h){S.phase='h'+h;S.half=h;S.base=0;S.t0=Date.now();S.run=true}
 function showThrowIn(){
   $('#ti0').textContent=S.names[0];$('#ti1').textContent=S.names[1];
