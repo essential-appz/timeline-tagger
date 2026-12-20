@@ -52,6 +52,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .opt[aria-pressed=true]{border-color:var(--ink);background:#fff}
 .hide{display:none!important}
 .sm{background:none!important;color:var(--mute);height:auto!important;font-weight:400!important;padding:8px!important;text-decoration:underline}
+#statsView{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.sv-head{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;padding:10px 12px;background:var(--bar);color:#f2efe6;flex-shrink:0}
+.sv-head button{height:40px;border-radius:6px;background:#2d5740;color:#f2efe6;font-weight:700;padding:0 10px}
+.sv-title{text-align:center;font-weight:700;font-size:17px}
+.sv-score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:16px 16px 8px;text-align:center}
+.sv-score .sc{font-size:38px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.sv-score .nm{font-size:13px;color:var(--mute);font-weight:600;margin-top:3px}
+.sv-score .vs{font-size:18px;color:var(--mute);font-weight:700}
+.sv-sec{padding:10px 12px 4px;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.sv-card{margin:0 12px 10px;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sv-card table{width:100%;border-collapse:collapse}
+.sv-card th{background:var(--bar);color:#f2efe6;padding:8px 10px;font-size:13px;font-weight:700;text-align:center}
+.sv-card th:first-child{text-align:left}
+.sv-card td{padding:8px 10px;border-top:1px solid var(--line);text-align:center;font-weight:700;font-size:16px}
+.sv-card td:first-child{text-align:left;font-size:13px;font-weight:400;color:var(--mute)}
 </style></head><body>
 <div class="clock"><button id="new">New</button><div><div id="time">00:00</div><div id="phase"></div></div></div>
 
@@ -68,7 +83,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 </div>
 
 <div class="log"><h2>Match log</h2><div id="log"></div>
-  <button class="sm" id="copy">Copy log</button></div>
+  <button class="sm" id="copy">Copy log</button><button class="sm" id="vstats">View stats</button></div>
+
+<div id="statsView" class="hide">
+  <div class="sv-head"><button onclick="hideStats()">← Back</button><span class="sv-title">Match Stats</span><span></span></div>
+  <div id="svScore" class="sv-score"></div>
+  <div class="sv-sec">Events</div>
+  <div class="sv-card"><table id="svTable"></table></div>
+</div>
 
 <div class="bar">
   <button id="undo">Undo</button><button id="main"></button><button id="end">End half</button>
@@ -145,6 +167,33 @@ $('#copy').onclick=async()=>{
   const lines=[`${S.names[0]} ${a.g}-${pad(a.p)}  v  ${S.names[1]} ${b.g}-${pad(b.p)}`,...S.ev.map(e=>`${Math.floor(e.t/60000)+1}' ${S.names[e.team]} ${LBL[e.k]} (${new Date(e.wall).toLocaleTimeString()})`)];
   try{await navigator.clipboard.writeText(lines.join('\n'));$('#copy').textContent='Copied'}catch(e){$('#copy').textContent='Copy failed'}
   setTimeout(()=>$('#copy').textContent='Copy log',1500)};
+
+function allCounts(filterFn){
+  const c=[{G:0,P:0,T:0,W:0,A:0,O:0},{G:0,P:0,T:0,W:0,A:0,O:0}];
+  S.ev.filter(filterFn||Boolean).forEach(e=>{if(c[e.team][e.k]!==undefined)c[e.team][e.k]++});
+  return c;}
+function showStats(){
+  const sv=$('#statsView');
+  const [a,b]=[allCounts(),allCounts()]; // reuse full counts
+  const c=allCounts();
+  const pts=i=>c[i].G*3+c[i].P+c[i].T*2;
+  $('#svScore').innerHTML=
+    `<div><div class="sc">${c[0].G}-${pad(c[0].P+c[0].T*2)}</div><div class="nm">${esc(S.names[0])}</div><div style="font-size:13px;color:var(--mute)">${pts(0)} pts</div></div>`+
+    `<div class="vs">v</div>`+
+    `<div><div class="sc">${c[1].G}-${pad(c[1].P+c[1].T*2)}</div><div class="nm">${esc(S.names[1])}</div><div style="font-size:13px;color:var(--mute)">${pts(1)} pts</div></div>`;
+  const rows=[
+    ['Goal','G','#0e7a36','#fff'],['Point','P','#fff','var(--ink)'],
+    ['2-Pointer','T','#f28c1b','#2a1500'],['Wide','W','#d62d2d','#fff'],
+    ['Attack','A','#1565c0','#fff'],['T/O Lost','O','#f9c107','#1a1000']];
+  $('#svTable').innerHTML=
+    `<tr><th>Event</th><th>${esc(S.names[0])}</th><th>${esc(S.names[1])}</th></tr>`+
+    rows.map(([lbl,k,bg,fg])=>
+      `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg};border:1px solid rgba(0,0,0,.15);margin-right:6px;vertical-align:middle"></span>${lbl}</td><td>${c[0][k]}</td><td>${c[1][k]}</td></tr>`
+    ).join('');
+  sv.classList.remove('hide');
+  sv.scrollTop=0;}
+function hideStats(){$('#statsView').classList.add('hide');}
+$('#vstats').onclick=showStats;
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 setInterval(render,250);all();
