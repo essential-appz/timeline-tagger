@@ -209,15 +209,19 @@ function showStats(){
     `<div class="vs">v</div>`+
     `<div><div class="sc">${c[1].G}-${pad(c[1].P+c[1].T*2)}</div><div class="nm">${esc(S.names[1])}</div><div style="font-size:13px;color:var(--mute)">${pts(1)} pts</div></div>`;
   const rows=[
-    ['Goal','G','#0e7a36','#fff'],['Point','P','#fff','var(--ink)'],
-    ['2-Pointer','T','#f28c1b','#2a1500'],['Wide','W','#d62d2d','#fff'],
-    ['Attack','A','#1565c0','#fff'],
-    ['Save/Short','S','#6366f1','#fff'],['Foul','F','#b45309','#fff'],
-    ['T/O Lost','O','#f9c107','#1a1000'],['K/O Lost','K','#0e7490','#fff']];
+    ['Goal',          c[0].G, c[1].G, '#0e7a36','#fff'],
+    ['Point',         c[0].P, c[1].P, '#fff','var(--ink)'],
+    ['2-Pointer',     c[0].T, c[1].T, '#f28c1b','#2a1500'],
+    ['Wide',          c[0].W, c[1].W, '#d62d2d','#fff'],
+    ['Attack',        c[0].A, c[1].A, '#1565c0','#fff'],
+    ['Save/Short',    c[0].S, c[1].S, '#6366f1','#fff'],
+    ['Fouls Conceded',c[0].F, c[1].F, '#b45309','#fff'],
+    ['T/O Lost',      c[0].O, c[1].O, '#f9c107','#1a1000'],
+    ['KO Won',        c[1].K, c[0].K, '#0e7490','#fff']];
   $('#svTable').innerHTML=
     `<tr><th>${esc(S.names[0])}</th><th>Event</th><th>${esc(S.names[1])}</th></tr>`+
-    rows.map(([lbl,k,bg,fg])=>
-      `<tr><td>${c[0][k]}</td><td class="ev-cell"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg};border:1px solid rgba(0,0,0,.15);margin-right:6px;vertical-align:middle"></span>${lbl}</td><td>${c[1][k]}</td></tr>`
+    rows.map(([lbl,v0,v1,bg,fg])=>
+      `<tr><td>${v0}</td><td class="ev-cell"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg};border:1px solid rgba(0,0,0,.15);margin-right:6px;vertical-align:middle"></span>${lbl}</td><td>${v1}</td></tr>`
     ).join('');
   const attacks=[c[0].A,c[1].A];
   const scores=[c[0].G+c[0].P+c[0].T, c[1].G+c[1].P+c[1].T];
