@@ -129,7 +129,7 @@ let lock;
 async function wake(){try{if(S.run&&'wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null}else if(!S.run&&lock){lock.release();lock=null}}catch(e){}}
 
 const LBL={G:'goal',P:'point',T:'2-pointer',W:'wide',S:'save/short',A:'attack',O:'t/o lost',F:'foul',K:'k/o lost',L:'poss lost'};
-const POSS_LOST_TRIGGERS=new Set(['G','P','T','W','S','O']);
+const POSS_LOST_TRIGGERS=new Set(['G','P','T','W','S','O','F','K']);
 function totals(i){const c={G:0,P:0,T:0,W:0};S.ev.forEach(e=>{if(e.team===i)c[e.k]++});return{g:c.G,p:c.P+2*c.T,t:c.T,w:c.W}}
 function render(){
   const ms=matchMs(), limit=S.half*S.len*60000, over=live()&&ms>limit;
@@ -171,8 +171,8 @@ function showThrowIn(){
   $('#ti0').textContent=S.names[0];$('#ti1').textContent=S.names[1];
   $('#throwModal').classList.remove('hide');
   [0,1].forEach(i=>$('#ti'+i).onclick=()=>{
-    const loser=1-i;
-    S.ev.push({team:loser,k:'O',t:matchMs(),wall:Date.now()});
+    const loser=1-i,t=matchMs(),wall=Date.now();
+    S.ev.push({team:loser,k:'L',t,wall});
     $('#throwModal').classList.add('hide');
     all();});}
 $('#main').onclick=()=>{
