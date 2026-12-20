@@ -32,6 +32,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .two{background:#f28c1b;color:#2a1500}
 .point{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .wide{background:#d62d2d;color:#fff}
+.attack{background:#1565c0;color:#fff}
+.tover{background:#f9c107;color:#1a1000}
 .btns button:disabled{opacity:.35}
 .log{flex:1;overflow:auto;padding:4px 12px;min-height:80px}
 .log h2{font-size:14px;font-weight:700;color:var(--mute);margin:6px 0}
@@ -60,9 +62,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 
 <div class="teams">
   <div class="team"><input id="n0" aria-label="Team 1 name" maxlength="16"><div class="score" id="s0"></div><div class="tot" id="t0"></div><div class="stat" id="x0"></div>
-    <div class="btns"><button class="goal" data-t="0" data-k="G">Goal</button><button class="point" data-t="0" data-k="P">Point</button><div class="mini"><button class="two" data-t="0" data-k="T">2-Pointer</button><button class="wide" data-t="0" data-k="W">Wide</button></div></div></div>
+    <div class="btns"><button class="goal" data-t="0" data-k="G">Goal</button><button class="point" data-t="0" data-k="P">Point</button><div class="mini"><button class="two" data-t="0" data-k="T">2-Pointer</button><button class="wide" data-t="0" data-k="W">Wide</button></div><div class="mini"><button class="attack" data-t="0" data-k="A">Attack</button><button class="tover" data-t="0" data-k="O">T/O Lost</button></div></div></div>
   <div class="team b"><input id="n1" aria-label="Team 2 name" maxlength="16"><div class="score" id="s1"></div><div class="tot" id="t1"></div><div class="stat" id="x1"></div>
-    <div class="btns"><button class="goal" data-t="1" data-k="G">Goal</button><button class="point" data-t="1" data-k="P">Point</button><div class="mini"><button class="two" data-t="1" data-k="T">2-Pointer</button><button class="wide" data-t="1" data-k="W">Wide</button></div></div></div>
+    <div class="btns"><button class="goal" data-t="1" data-k="G">Goal</button><button class="point" data-t="1" data-k="P">Point</button><div class="mini"><button class="two" data-t="1" data-k="T">2-Pointer</button><button class="wide" data-t="1" data-k="W">Wide</button></div><div class="mini"><button class="attack" data-t="1" data-k="A">Attack</button><button class="tover" data-t="1" data-k="O">T/O Lost</button></div></div></div>
 </div>
 
 <div class="log"><h2>Match log</h2><div id="log"></div>
@@ -86,7 +88,7 @@ const live=()=>S.phase==='h1'||S.phase==='h2';
 let lock;
 async function wake(){try{if(S.run&&'wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null}else if(!S.run&&lock){lock.release();lock=null}}catch(e){}}
 
-const LBL={G:'goal',P:'point',T:'2-pointer',W:'wide'};
+const LBL={G:'goal',P:'point',T:'2-pointer',W:'wide',A:'attack',O:'t/o lost'};
 function totals(i){const c={G:0,P:0,T:0,W:0};S.ev.forEach(e=>{if(e.team===i)c[e.k]++});return{g:c.G,p:c.P+2*c.T,t:c.T,w:c.W}}
 function render(){
   const ms=matchMs(), limit=S.half*S.len*60000, over=live()&&ms>limit;
