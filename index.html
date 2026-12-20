@@ -107,7 +107,7 @@ function render(){
 function renderLog(){
   const L=$('#log');
   if(!S.ev.length){L.innerHTML='<div class="empty">Nothing yet. Tap a button during play.</div>';return}
-  L.innerHTML=[...S.ev].reverse().map(e=>{
+  L.innerHTML=[...S.ev].reverse().slice(0,3).map(e=>{
     const w=new Date(e.wall).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
     return `<div class="row"><span class="m">${Math.floor(e.t/60000)+1}'</span><span>${esc(S.names[e.team])} ${LBL[e.k]}</span><span class="w">${w}</span></div>`}).join('');
 }
