@@ -45,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .row .m{font-weight:700;font-variant-numeric:tabular-nums}
 .row .w{color:var(--mute);font-variant-numeric:tabular-nums}
 .empty{color:var(--mute);padding:10px 0}
-.bar{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:10px 12px;border-top:1px solid var(--ink);background:var(--bar);color:#f2efe6}
+.bar{display:grid;grid-template-columns:auto 1fr auto;gap:8px;padding:10px 12px;border-top:1px solid var(--ink);background:var(--bar);color:#f2efe6}
 .bar button{height:54px;border-radius:6px;padding:0 16px;font-weight:700;background:#2d5740}
 .bar button:disabled{opacity:.4}
 .bar #main{background:#f2efe6;color:var(--bar);font-size:19px}
@@ -116,7 +116,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 </div>
 
 <div class="bar">
-  <button id="main"></button><button id="undo">Undo</button><button id="end">End half</button>
+  <button id="undo">Undo</button><button id="main"></button><button id="end">End half</button>
 </div>
 
 <div id="throwModal" class="hide">
