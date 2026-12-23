@@ -104,7 +104,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 </div>
 
 <div class="log"><h2>Match log</h2><div id="log"></div>
-  <button class="sm" id="copy">Copy log</button><button class="sm" id="vstats">View stats</button></div>
+  <button class="sm" id="copy">Copy log</button><button class="sm" id="vstats">View stats</button><button class="sm" id="exportmt">Export to Match Tagger</button></div>
 
 <div id="statsView" class="hide">
   <div class="sv-head"><button onclick="hideStats()">← Back</button><span class="sv-title">Match Stats</span><span></span></div>
@@ -231,6 +231,31 @@ $('#copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(lines.join('\n'));$('#copy').textContent='Copied'}catch(e){$('#copy').textContent='Copy failed'}
   setTimeout(()=>$('#copy').textContent='Copy log',1500)};
 
+$('#exportmt').onclick=()=>{
+  if(!S.ev.length){$('#exportmt').textContent='No data';setTimeout(()=>$('#exportmt').textContent='Export to Match Tagger',1500);return}
+  const half=S.len*60000;
+  const descFor=(k,team)=>({
+    G:'Goal',P:'Point from Play',T:'2 Pointer',W:'Wide',S:'Save/Short',A:'Attack',F:'Foul',
+    O:team===0?'Our T/O Lost':'Opp T/O Lost',
+    K:team===0?'Own KO Won':'Opp KO Won',
+    J:team===0?'Own KO Lost':'Opp KO Lost'
+  }[k]||k);
+  const header='Event#,Timestamp,Game Time,Period,Type,Category,Descriptors,ShotX,ShotY,KickoutX,KickoutY,TurnoverX,TurnoverY,VideoTime,Source';
+  const rows=S.ev.filter(e=>e.k!=='L').map((e,i)=>{
+    const type=e.team===0?'OUR':'OPP';
+    const cat=e.team===0?'OUR Team':'OPP Team';
+    const period=e.t<half?'1st Half Started':'2nd Half Started';
+    return `${i+1},${new Date(e.wall).toISOString()},${fmt(e.t)},${period},${type},${cat},"Touch, ${descFor(e.k,e.team)}",,,,,,,,manual`;
+  });
+  const csv=header+'\n'+rows.join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=(S.names[0]+'_v_'+S.names[1]).replace(/[^a-z0-9]/gi,'_').toLowerCase()+'.csv';
+  a.click();URL.revokeObjectURL(url);
+  $('#exportmt').textContent='Exported!';
+  setTimeout(()=>$('#exportmt').textContent='Export to Match Tagger',1500);};
 function allCounts(filterFn){
   const c=[{G:0,P:0,T:0,W:0,S:0,A:0,O:0,F:0,K:0,J:0,L:0},{G:0,P:0,T:0,W:0,S:0,A:0,O:0,F:0,K:0,J:0,L:0}];
   S.ev.filter(filterFn||Boolean).forEach(e=>{if(c[e.team][e.k]!==undefined)c[e.team][e.k]++});
